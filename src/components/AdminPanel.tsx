@@ -38,7 +38,7 @@ import {
   isWithinAdminScope,
 } from '../utils/logic';
 import { ConfirmDialog, SafeImage } from './SharedUI';
-import { isBackendConfigured, supabaseStorage } from '../services/api';
+import { getSupabaseClient, isBackendConfigured, supabaseStorage } from '../services/api';
 
 function IdCardImagePreview({ student }: { student: UserProfile }) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -113,6 +113,7 @@ interface AdminPanelProps {
   onToggleBanUser: (userId: string) => void;
   onDeleteUser: (userId: string) => void;
   onUpdateUserBadge: (userId: string, badge: string | null) => void;
+  onRealtimeRefresh: () => void | Promise<void>;
   onPromoteAllStudents: () => void;
   onUpdateConfig: (config: AppConfig) => void;
   onSendBroadcast: (payload: {
@@ -137,6 +138,7 @@ export function AdminPanel({
   onToggleBanUser,
   onDeleteUser,
   onUpdateUserBadge,
+  onRealtimeRefresh,
   onPromoteAllStudents,
   onUpdateConfig,
   onSendBroadcast,
@@ -169,6 +171,59 @@ export function AdminPanel({
   const [bYear, setBYear] = useState('الكل');
   const [bSpec, setBSpec] = useState('الكل');
   const [bSent, setBSent] = useState(false);
+
+  // Supabase Realtime: refresh card requests, stats, and counters as soon as a
+  // profile is created or its verification_status / ID card changes.
+  useEffect(() => {
+    if (!isBackendConfigured() || currentUser.isBanned) return;
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    let refreshTimer: number | null = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        void onRealtimeRefresh();
+      }, 200);
+    };
+
+    const channel = supabase
+      .channel(`admin-profiles-realtime:${currentUser.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            scheduleRefresh();
+            return;
+          }
+          if (payload.eventType !== 'UPDATE') return;
+          // `old` may only contain the primary key unless REPLICA IDENTITY FULL is set,
+          // in which case the comparison correctly falls through to a refresh.
+          const previous = (payload.old ?? {}) as {
+            verification_status?: string;
+            id_card_object_key?: string | null;
+          };
+          const next = (payload.new ?? {}) as {
+            verification_status?: string;
+            id_card_object_key?: string | null;
+          };
+          if (
+            next.verification_status !== previous.verification_status ||
+            next.id_card_object_key !== previous.id_card_object_key
+          ) {
+            scheduleRefresh();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      void supabase.removeChannel(channel);
+    };
+  }, [currentUser.id, currentUser.isBanned, onRealtimeRefresh]);
 
   const usersById = useMemo(
     () => Object.fromEntries(db.users.map((u) => [u.id, u])),

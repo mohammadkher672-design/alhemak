@@ -374,7 +374,8 @@ export function DonationsView({
       {/* Detail Modal */}
       {selectedItem && (() => {
         const owner = usersById[selectedItem.ownerId];
-        const tgUrl = buildTelegramUrl(selectedItem.telegram || owner?.telegram);
+        // Prefer the donation-specific handle, falling back to the owner's profile handle.
+        const tgUrl = buildTelegramUrl(selectedItem.telegram) ?? buildTelegramUrl(owner?.telegram);
         const canModify = canEditOrDeleteDonation(currentUser, selectedItem);
         const isCompleted = selectedItem.status === 'completed';
 

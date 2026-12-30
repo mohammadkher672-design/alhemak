@@ -287,6 +287,34 @@ interface ConfigRow {
   value: unknown;
 }
 
+/**
+ * Maps a `public.notifications` row (including Supabase Realtime payloads) to the app model.
+ * Returns null when the payload is malformed.
+ */
+export function mapRealtimeNotification(raw: unknown): AppNotification | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const row = raw as Record<string, unknown>;
+  if (typeof row.id !== 'string' || typeof row.title !== 'string') return null;
+  const type: AppNotification['type'] =
+    row.type === 'comment' ||
+    row.type === 'broadcast' ||
+    row.type === 'verification' ||
+    row.type === 'system'
+      ? row.type
+      : 'system';
+  return {
+    id: row.id,
+    userId: typeof row.user_id === 'string' ? row.user_id : null,
+    targetYear: typeof row.target_year === 'string' ? row.target_year : undefined,
+    targetSpecialty: typeof row.target_specialty === 'string' ? row.target_specialty : undefined,
+    type,
+    title: row.title,
+    body: typeof row.body === 'string' ? row.body : '',
+    readBy: [],
+    createdAt: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
+  };
+}
+
 function mapProfile(row: ProfileRow): UserProfile {
   return {
     id: row.id,

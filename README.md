@@ -40,6 +40,7 @@ npm run dev            # http://localhost:3000
 1. `supabase_schema.sql` — المخطط الكامل لمشروع جديد.
 2. `supabase_security_patch.sql` — تقوية RLS وسياسات التخزين وحذف الحسابات.
 3. `supabase_privacy_patch.sql` — خصوصية `email`/`phone` + عمود `profile_completed` الخاص بـ Google OAuth.
+4. `supabase_realtime_patch.sql` — تفعيل Supabase Realtime بأمان على جدولي `notifications` و`profiles` فقط (لا يعدّل RLS أو Triggers).
 
 ## النشر على Cloudflare Pages
 

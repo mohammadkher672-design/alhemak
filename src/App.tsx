@@ -9,6 +9,7 @@ import {
   getStoredTheme,
   getSupabaseClient,
   loadDatabase,
+  mapRealtimeNotification,
   remoteApi,
   setSessionUserId,
   setStoredTheme,
@@ -196,6 +197,40 @@ export default function App() {
     () => Object.fromEntries(db.users.map((u) => [u.id, u])),
     [db.users]
   );
+
+  // Supabase Realtime: prepend new direct notifications for the signed-in user
+  // immediately so the notifications tab and unread counter update without reload.
+  const realtimeNotificationUserId = currentUser?.id ?? null;
+  useEffect(() => {
+    if (!LIVE_BACKEND || !realtimeNotificationUserId) return;
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    const channel = supabase
+      .channel(`notifications:${realtimeNotificationUserId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${realtimeNotificationUserId}`,
+        },
+        (payload) => {
+          const incoming = mapRealtimeNotification(payload.new);
+          if (!incoming) return;
+          setDb((prev) => {
+            if (prev.notifications.some((n) => n.id === incoming.id)) return prev;
+            return { ...prev, notifications: [incoming, ...prev.notifications] };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [realtimeNotificationUserId]);
 
   const unreadCount = useMemo(() => {
     if (!currentUser) return 0;
@@ -1039,6 +1074,7 @@ export default function App() {
                   setDb(api.updateProfile(db, userId, { badge }));
                   showToast('تم تحديث شارة المستخدم');
                 }}
+                onRealtimeRefresh={refreshRemote}
                 onPromoteAllStudents={() => {
                   if (LIVE_BACKEND) {
                     void runRemoteMutation(

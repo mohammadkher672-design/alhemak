@@ -270,7 +270,9 @@ test('sanitizeExternalUrl and detectLinkSourceLabel handle Drive and Telegram li
 test('buildTelegramUrl and normalizeTelegramHandle sanitize inputs safely', () => {
   assert.equal(buildTelegramUrl('@Eng_Sara99'), 'https://t.me/Eng_Sara99');
   assert.equal(buildTelegramUrl('https://t.me/ahmad_ee'), 'https://t.me/ahmad_ee');
-  assert.equal(buildTelegramUrl('ab'), null);
+  assert.equal(buildTelegramUrl('@mk'), 'https://t.me/mk');
+  assert.equal(buildTelegramUrl('ab'), 'https://t.me/ab');
+  assert.equal(buildTelegramUrl('@'), null);
   assert.equal(normalizeTelegramHandle('sara_dev'), '@sara_dev');
 });
 

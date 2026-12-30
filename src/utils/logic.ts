@@ -288,7 +288,8 @@ export function buildTelegramUrl(handle?: string): string | null {
     .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '')
     .replace(/^@+/, '')
     .replace(/[^a-zA-Z0-9_]/g, '');
-  if (!cleaned || cleaned.length < 3) return null;
+  // Short handles (e.g. "@mk") are still valid for linking; keep only URL-safe chars.
+  if (!cleaned) return null;
   return `https://t.me/${cleaned}`;
 }
 
