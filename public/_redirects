@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA fallback: route client-side paths to the app shell.
+# Existing static files (assets, manifest, sw.js, icons) are served directly.
+/*    /index.html   200

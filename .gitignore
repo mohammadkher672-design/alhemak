@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local secrets / environment files (never commit real keys)
+.env
+.env.*
+!.env.example
+.dev.vars*
+!.dev.vars.example
+
+# Cloudflare Wrangler local state
+.wrangler/
+
+# AI Studio / editor metadata
+.aistudio/
+.vscode/
+.idea/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

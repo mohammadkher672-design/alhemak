@@ -1,0 +1,6 @@
+{
+  "name": "الهمك — مجتمع الهندسة الميكانيكية والكهربائية",
+  "description": "منصة طلابية متجاوبة (PWA) لطلاب كلية الهندسة الميكانيكية والكهربائية: مجتمع نقاش، تبرعات وتبادل كتب ومراجع، وتوثيق بالبطاقة الجامعية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,9 @@
+# Cloudflare Pages configuration for Al-Hemak (الهمك)
+# Deploy with: npm run build && npx wrangler pages deploy
+# Project URL: https://<name>.pages.dev
+name = "alhemak"
+compatibility_date = "2026-12-31"
+pages_build_output_dir = "dist"
+
+# Build-time environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) are
+# configured in Cloudflare Pages → Settings → Environment variables, never committed here.
