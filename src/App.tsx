@@ -1016,11 +1016,24 @@ export default function App() {
                   showToast('تم حذف الحساب نهائياً');
                 }}
                 onUpdateUserBadge={(userId, badge) => {
+                  // Optimistic local update so "بدون شارة" appears immediately.
+                  setDb((prev) => ({
+                    ...prev,
+                    users: prev.users.map((u) =>
+                      u.id === userId ? { ...u, badge: badge ?? undefined } : u
+                    ),
+                  }));
                   if (LIVE_BACKEND) {
-                    void runRemoteMutation(
-                      () => remoteApi.updateProfile(userId, { badge }),
-                      'تم تحديث شارة المستخدم'
-                    );
+                    void (async () => {
+                      const error = await remoteApi.updateProfile(userId, { badge });
+                      if (error) {
+                        showToast(error);
+                        await refreshRemote();
+                        return;
+                      }
+                      await refreshRemote();
+                      showToast('تم تحديث شارة المستخدم');
+                    })();
                     return;
                   }
                   setDb(api.updateProfile(db, userId, { badge }));

@@ -31,7 +31,7 @@ export interface UserProfile {
   rejectionReason?: string;
   idCardImage?: string; // Preview/local data URL — deleted immediately upon approval
   idCardStoragePath?: string; // Private Supabase Storage path in 'id-cards' bucket — wiped to null upon approval
-  badge?: string; // e.g. 'ممثل دفعة' | 'مشرف'
+  badge?: string | null; // e.g. 'ممثل دفعة' | 'مشرف' | null (بدون شارة)
   isBanned: boolean;
   profileCompleted: boolean; // false for fresh Google OAuth accounts until they complete year/specialty/card
   createdAt: string;

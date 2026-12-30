@@ -716,7 +716,10 @@ export const remoteApi = {
     if (updates.specialty !== undefined) payload.specialty = updates.specialty;
     if (updates.telegram !== undefined) payload.telegram = normalizeTelegramHandle(updates.telegram) || null;
     if (updates.phone !== undefined) payload.phone = updates.phone.trim() || null;
-    if (updates.badge !== undefined) payload.badge = updates.badge || null;
+    if (updates.badge !== undefined) {
+      const nextBadge = updates.badge === null ? '' : updates.badge.trim();
+      payload.badge = nextBadge ? nextBadge : null;
+    }
 
     const { error } = await supabase.from('profiles').update(payload).eq('id', userId);
     return error ? error.message : null;
@@ -1411,6 +1414,10 @@ export const api = {
           ? {
               ...u,
               ...updates,
+              badge:
+                updates.badge !== undefined
+                  ? updates.badge || undefined
+                  : u.badge,
               telegram:
                 updates.telegram !== undefined
                   ? normalizeTelegramHandle(updates.telegram) || undefined

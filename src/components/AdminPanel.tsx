@@ -112,7 +112,7 @@ interface AdminPanelProps {
   onUpdateReportStatus: (reportId: string, status: 'resolved' | 'dismissed') => void;
   onToggleBanUser: (userId: string) => void;
   onDeleteUser: (userId: string) => void;
-  onUpdateUserBadge: (userId: string, badge: string | undefined) => void;
+  onUpdateUserBadge: (userId: string, badge: string | null) => void;
   onPromoteAllStudents: () => void;
   onUpdateConfig: (config: AppConfig) => void;
   onSendBroadcast: (payload: {
@@ -940,7 +940,7 @@ export function AdminPanel({
                     <select
                       aria-label={`شارة ${u.fullName}`}
                       value={u.badge ?? ''}
-                      onChange={(e) => onUpdateUserBadge(u.id, e.target.value || undefined)}
+                      onChange={(e) => onUpdateUserBadge(u.id, e.target.value || null)}
                       className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F1117] px-2.5 py-1.5 text-xs min-h-[36px]"
                     >
                       <option value="">بدون شارة</option>
